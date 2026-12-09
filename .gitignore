@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+secrets.h
+*.csv
+/data/*
+!/data/.gitkeep
+.vscode/
