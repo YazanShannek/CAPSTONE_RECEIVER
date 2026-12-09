@@ -86,7 +86,7 @@ class WindowBuilder:
                   for d in DEVICE_IDS}
         fresh = (all(online.values()) and self.last_frame is not None
                  and now - self.last_frame["arrival_monotonic_s"] <= self.max_age)
-        if not fresh:
+        if not fresh and self.last_frame is not None:
             self.reset()
         complete = fresh and len(self.frames) == self.size
         return {
