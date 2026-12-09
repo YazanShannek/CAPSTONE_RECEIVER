@@ -67,6 +67,7 @@ def main():
     counts = dict.fromkeys(DEVICE_IDS, 0)
     session_id = str(uuid.uuid4())
     invalid = mismatched = combined = 0
+    owns_output = False
     last_display = time.monotonic()
     columns = ["session_id", "received_at", "nominal_rate_hz", "arrival_skew_ms",
                "sequences", "device_timestamp_ms", "device_received_at"] + FEATURE_NAMES
@@ -81,6 +82,7 @@ def main():
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
             sock.bind((UDP_IP, UDP_PORT))
+            owns_output = True
             sock.settimeout(0.05)
             with CSV_FILE.open("a+", newline="", encoding="utf-8") as raw, \
                     COMBINED_FILE.open("a+", newline="", encoding="utf-8") as joined:
@@ -152,9 +154,10 @@ def main():
     finally:
         # Invalidate the exported window on graceful exit (also check generated_at when consuming).
         try:
-            payload = status(time.monotonic())
-            payload.update(status="receiver_stopped", frames=[], model_input=[])
-            publish(payload)
+            if owns_output:
+                payload = status(time.monotonic())
+                payload.update(status="receiver_stopped", frames=[], model_input=[])
+                publish(payload)
         except OSError as exc:
             print(f"Could not invalidate JSON: {exc}")
         print(f"Raw packets: {counts} | Combined frames: {combined}")
